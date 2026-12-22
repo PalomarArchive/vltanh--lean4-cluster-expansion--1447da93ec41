@@ -124,7 +124,8 @@ status:
     limit of large systems; the convergence of the pressure of the finite systems to that of the limit.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  # Beyond Lean's standard axioms propext, Classical.choice and Quot.sound.
+  axioms: []
 
 automation:
   methods:
@@ -184,8 +185,9 @@ review:
     code and with the related projects, and tested the two theorems of Mayer in exact arithmetic on a
     finite group and the virial coefficients on hard rods and hard discs. It wrote the first proofs of the
     convergence of the virial series, of the common range of activities in virial_remainder and of
-    exists_periodization. It did not review the convergent series in virial_expansion, and did not read
-    the originals of Groeneveld (1962) and Mayer (1937).
+    exists_periodization. A second agent compared the statement of the convergent series in
+    virial_expansion with the definition of the virial series and with its remainders. The originals of
+    Groeneveld (1962) and Mayer (1937) were not read.
 
 alignment:
   namespace: "MayerExpansionChallenge"
