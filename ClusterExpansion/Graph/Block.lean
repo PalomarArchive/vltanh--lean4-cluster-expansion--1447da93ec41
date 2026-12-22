@@ -656,8 +656,7 @@ private lemma twoConnSum_mul_prod_connSum_eq_sum (f : Sym2 V → R) {T B : Finse
 
 /-- **Decomposition at the block of a root.** The left side is the sum of the weights of the connected
 graphs on `o` and `T` that remain connected on `T` without `o`. -/
-theorem connSum_mul_prod_sub_one (f : Sym2 V → R) {T : Finset V} {o : V} (ho : o ∉ T)
-    (hT : T.Nonempty) :
+theorem connSum_mul_prod_sub_one (f : Sym2 V → R) {T : Finset V} {o : V} (ho : o ∉ T) :
     connSum f T * (∏ i ∈ T, (1 + f s(o, i)) - 1) =
       ∑ B ∈ T.powerset with B.Nonempty, ∑ r ∈ retractions T B,
         twoConnSum f (insert o B) * ∏ b ∈ B, connSum f {x ∈ T | r x = b} := by
