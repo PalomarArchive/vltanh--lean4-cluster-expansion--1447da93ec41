@@ -2,8 +2,10 @@
 
 Works cited in the README, in the metadata and in the module docstrings.
 
+- M. Born, K. Fuchs, *The statistical mechanics of condensing systems*, Proc. R. Soc. Lond. A 166 (1938)
+  391–414. https://doi.org/10.1098/rspa.1938.0100
 - R. Fernández, A. Procacci, B. Scoppola, *The analyticity region of the hard sphere gas. Improved
-  bounds*, J. Stat. Phys. (2007). https://doi.org/10.1007/s10955-007-9352-7,
+  bounds*, J. Stat. Phys. 128 (2007) 1139–1143. https://doi.org/10.1007/s10955-007-9352-7,
   [arXiv:0705.1658](https://arxiv.org/abs/0705.1658)
 - J. Groeneveld, *Two theorems on classical many-particle systems*, Phys. Lett. 3 (1962) 50–51.
   https://doi.org/10.1016/0031-9163(62)90198-1
@@ -27,6 +29,9 @@ Works cited in the README, in the metadata and in the module docstrings.
   identity*, Lett. Math. Phys. 107 (2017) 31–46. https://doi.org/10.1007/s11005-016-0918-7,
   [arXiv:1508.07379](https://arxiv.org/abs/1508.07379)
 - E. Pulvirenti, D. Tsagkarogiannis, *Cluster expansion in the canonical ensemble*, Commun. Math. Phys.
-  (2012). https://doi.org/10.1007/s00220-012-1576-y, [arXiv:1105.1022](https://arxiv.org/abs/1105.1022)
+  316 (2012) 289–306. https://doi.org/10.1007/s00220-012-1576-y,
+  [arXiv:1105.1022](https://arxiv.org/abs/1105.1022)
 - D. Ruelle, *Correlation functions of classical gases*, Ann. Phys. 25 (1963) 109–120.
   https://doi.org/10.1016/0003-4916(63)90336-1
+- H. D. Ursell, *The evaluation of Gibbs' phase-integral for imperfect gases*, Proc. Cambridge Philos. Soc.
+  23 (1927) 685–697. https://doi.org/10.1017/S0305004100011191

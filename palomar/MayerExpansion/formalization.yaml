@@ -12,14 +12,14 @@ project:
     integrals of sums over connected graphs, and the pressure is a series in the density whose
     coefficients are integrals of sums over two-connected graphs (Mayer and Mayer, "Statistical
     Mechanics", 1940, Chapter 13). The identities are proved for formal power series, on any commutative
-    group with an invariant measure. The first series converges when e C z < 1, with C the integral of
-    |exp(-u/kT) - 1|.
+    group with an invariant measure. The first series converges when e C |z| < 1, with C the integral of
+    |exp(-u/kT) - 1|, and the virial series converges to the pressure at small activities.
 
 
     For an interaction of finite range on periodic cubes, the logarithm of the grand partition function
     per volume tends to the series on the whole space; and for a large enough volume v per particle,
-    log(Z_N/N!)/N tends to a limit F(v), whose derivative, the pressure divided by kT, has the virial
-    expansion in powers of 1/v with a remainder of every order.
+    log(Z_N/N!)/N tends to a limit F(v), whose derivative, the pressure divided by kT, is the sum of the
+    virial series in powers of 1/v, with a bound for the remainder of every order.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -40,9 +40,10 @@ sources:
     location: "https://archive.org/details/statisticalmecha029112mbp"
     relationship: "formalizes"
     note: >-
-      Chapter 13, pp. 277-291: the cluster integrals (13.5), the irreducible integrals (13.25), the
-      expansion of the pressure in the activity and its virial expansion (13.46). The statements are
-      proved by other arguments, named under fidelity.
+      Chapter 13, pp. 277-292: the cluster integrals (13.5), the irreducible integrals (13.25), the
+      logarithm of Z_N/N! (13.43), the pressure as a series in the activity (13.48) and its virial
+      expansion (13.46). The book works with a fixed number of particles. The statements are proved by
+      other arguments, named under fidelity.
     author_endorsement: "not-contacted"
   - title: "Enumerative problems inspired by Mayer's theory of cluster integrals"
     authors:
@@ -53,8 +54,9 @@ sources:
     relationship: "formalizes"
     note: >-
       The two graph decompositions: the exponential formula (Theorem 1.2) and the equation of rooted
-      connected graphs and blocks (Theorem 1.3), with weights that multiply over the blocks, here for the
-      weights of Mayer's theory.
+      connected graphs and blocks (Theorem 1.3), with weights that multiply over the blocks, here only
+      for weights of the edges and with all two-connected graphs as blocks. Sections 2.1 to 2.3: the
+      grand partition function, (24) to (26), and the virial expansion (34) as a formal power series.
     author_endorsement: "not-contacted"
   - title: "Two theorems on classical many-particle systems"
     authors:
@@ -78,8 +80,31 @@ related_formalizations:
   - id: "https://github.com/ukiyois/hs-virial-nbc-identity"
     relationship: "independent"
     note: >-
-      Lean 4: the cluster integrals of hard spheres as sums over spanning trees, with no convergence and no
-      two-connected graphs. Search of 22 December 2026; read as text, not built, not used.
+      Lean 4: the cluster integrals of hard spheres as sums over spanning trees, and a bound for the volume
+      of the region of each tree in dimension three, with no convergence and no two-connected graphs.
+      Search of 22 December 2026; read as text, not built, not used.
+  - id: "https://github.com/google-deepmind/formal-papers-2022/tree/main/arxiv/2205.07095"
+    relationship: "independent"
+    note: >-
+      Lean 4: the virial expansion of the correlation functions in the canonical ensemble, with sums over
+      rooted two-connected graphs; summability and integrability are hypotheses. Search of 22 December
+      2026; read as text, not built, not used.
+  - id: "https://github.com/TEAM-42KR/hard-disk-b5-lean"
+    relationship: "independent"
+    note: >-
+      Lean 4: the virial coefficients of hard discs, defined by sums over two-connected graphs, and a
+      formula for the fifth; the expansion itself is not derived. Search of 22 December 2026; read as
+      text, not built, not used.
+  - id: "https://github.com/google-deepmind/formal-papers-2026/tree/main/arxiv/2606.29404"
+    relationship: "independent"
+    note: >-
+      Lean 4: the convergence of Mayer series for lattice gases with interactions of several bodies. Search
+      of 22 December 2026; read as text, not built, not used.
+  - id: "https://github.com/mathdiscoveries/multi-species-lattice-gas-zero-free-polydisk"
+    relationship: "independent"
+    note: >-
+      Lean 4: Mayer sums and regions without zeros for repulsive lattice gases on finite graphs. Search of
+      22 December 2026; read as text, not built, not used.
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "independent"
     note: >-
@@ -93,25 +118,28 @@ status:
     of large systems for interactions of finite range on periodic cubes.
 
 
-    Not formalized: interactions that are attractive at some distance; complex activities; an explicit
-    range of densities for the virial expansion; interactions of infinite range and containers with walls
-    in the limit of large systems; the convergence of the pressure of the finite systems to that of the
-    limit.
+    Not formalized: interactions that are attractive at some distance; interactions of more than two
+    particles, mixtures, and particles with an orientation; complex activities; an explicit range of
+    densities for the virial expansion; interactions of infinite range and containers with walls in the
+    limit of large systems; the convergence of the pressure of the finite systems to that of the limit.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
 
 automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-6"]
-      framework: "Claude Code 2.1.335, in the VS Code extension"
+      framework: "Claude Code 2.1.354, in the VS Code extension"
       tool_setup: >-
         The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper): a main session
         that wrote the statements, sub-agents that proved them in parallel, and one that searched the
         literature. Lean v4.37.0-rc1, Mathlib v4.37.0-rc1.
       cost:
-        wall_time: "about 20 minutes from the first statements to the complete proofs"
+        wall_time: >-
+          about 14 minutes from the first statements to their complete proofs, by the times of the commits;
+          the package, the review, the convergence of the virial series and the existence of periodizations
+          are not included
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
@@ -124,29 +152,40 @@ automation:
 
 fidelity:
   divergences: >-
-    Statements. The book treats formal expansions; here convergence is part of the statements, for
-    interactions with 0 <= u <= infinity. The integrals over the graphs are not divided by factorials:
-    the integral over the connected graphs on n particles is n! b_n, and over the two-connected graphs on
-    n + 1 particles n! beta_n, in the book's notation. The pressure of the last theorem is the derivative
-    of the limit of log(Z_N/N!)/N.
+    Statements. Chapter 13 of the book does not treat the convergence of the expansions. Here it is part
+    of the statements, for interactions with 0 <= u <= infinity: that of the expansion in the activity for
+    z >= 0 and e C z < 1, and that of the virial series for some range of small activities, which is not
+    explicit. The first theorem is stated for the grand partition function, in the form of Leroux, where
+    the book has the sum (13.10) for a fixed number of particles. The integrals over the graphs are not
+    divided by factorials: the integral over the connected graphs on n particles is n! b_n, and over the
+    two-connected graphs on n + 1 particles n! beta_n, in the book's notation. The pressure of the last
+    theorem is the derivative of the limit of log(Z_N/N!)/N.
 
 
     Proofs. The book sums over the numbers of clusters of each size and replaces the logarithm of the sum
-    by that of its largest term, which needs nonnegative cluster integrals; for hard bodies the signs
-    alternate. Here the first theorem follows by splitting off the component of one particle (the
-    exponential formula), and the second by the decomposition of a connected graph at the block of its root,
-    where the book counts frames (its Appendix AX). The bound of the cluster integrals follows by splitting
-    off a branch at a root and an instance of Abel's binomial identity, not from Penrose's tree-graph
-    identity. The limit of the canonical ensemble follows from that of the grand canonical one by
-    Chernoff's bound and a bound for the effect of one more particle.
+    by that of its largest term, which, as the book says, is rigorous only for nonnegative cluster
+    integrals; for repulsive interactions the signs alternate. Its Appendix AXI gives a derivation by
+    contour integrals without that restriction. Here the first theorem follows by splitting off the
+    component of one particle (the exponential formula), and the second by splitting a connected graph at
+    its root into branches, and each branch at the block of the root, where the book counts frames (its
+    Appendix AX). The virial series converges by the inverse function theorem for analytic functions. The
+    bound of the cluster integrals follows by splitting off a branch at a root and an instance of Abel's
+    binomial identity, not from Penrose's tree-graph identity. The limit of the canonical ensemble follows
+    from that of the grand canonical one by Chernoff's bound and a bound for the effect of one more
+    particle.
 
 review:
   status: "agent-reviewed"
   reviewers:
     - "Claude Opus 5.6 (independent agent)"
   notes: >-
-    No human review. An independent AI agent compared the statements and the arguments of this entry with
-    the sources.
+    No human review. An independent AI agent reviewed the entry at commit b094768: it compared the
+    statements and the arguments with Mayer and Mayer (1940) and Leroux (2004), and the documents with the
+    code and with the related projects, and tested the two theorems of Mayer in exact arithmetic on a
+    finite group and the virial coefficients on hard rods and hard discs. It wrote the first proofs of the
+    convergence of the virial series, of the common range of activities in virial_remainder and of
+    exists_periodization. It did not review the convergent series in virial_expansion, and did not read
+    the originals of Groeneveld (1962) and Mayer (1937).
 
 alignment:
   namespace: "MayerExpansionChallenge"
@@ -156,12 +195,12 @@ alignment:
       module: "MayerExpansion.Challenge"
       status: "proved"
       note: "compared theorem: it ties the weights of graphs to the Boltzmann factor"
-    - source: "Mayer and Mayer 1940, Chapter 13: the cluster integrals (13.5); Leroux 2004, Theorem 1.2"
+    - source: "Mayer and Mayer 1940, (13.10) and (13.48); Leroux 2004, Theorem 1.2 and (24)-(26)"
       lean: "MayerExpansionChallenge.mayer_first"
       module: "MayerExpansion.Challenge"
       status: "proved"
       note: "Mayer's first theorem, as an identity of formal power series in the activity"
-    - source: "Mayer and Mayer 1940, (13.46); Leroux 2004, Theorem 1.3 and Section 2.3"
+    - source: "Mayer and Mayer 1940, (13.46); Leroux 2004, Theorem 1.3 and (34)"
       lean: "MayerExpansionChallenge.mayer_second"
       module: "MayerExpansion.Challenge"
       status: "proved"
@@ -170,22 +209,32 @@ alignment:
       lean: "MayerExpansionChallenge.log_partitionFunction"
       module: "MayerExpansion.Challenge"
       status: "adapted"
-      note: "real activities z with e C z < 1, finite volume"
+      note: "real activities z >= 0 with e C z < 1, finite volume"
     - source: "Mayer and Mayer 1940, (13.46)"
       lean: "MayerExpansionChallenge.virial_remainder"
       module: "MayerExpansion.Challenge"
       status: "adapted"
-      note: "with a remainder of every order, at small activities"
-    - source: "Mayer and Mayer 1940, Chapter 13"
+      note: "with a remainder of every order, on one range of small activities"
+    - source: "Mayer and Mayer 1940, (13.46); Leroux 2004, (34)"
+      lean: "MayerExpansionChallenge.virial_convergence"
+      module: "MayerExpansion.Challenge"
+      status: "adapted"
+      note: "absolute convergence at small activities, with the pressure as the sum"
+    - source: "none: the hypotheses of the two theorems on large systems can be satisfied"
+      lean: "MayerExpansionChallenge.exists_periodization"
+      module: "MayerExpansion.Challenge"
+      status: "proved"
+      note: "compared theorem: the interaction on a periodic cube of side more than twice the range"
+    - source: "Leroux 2004, (17) and (26); convergence after Groeneveld 1962"
       lean: "MayerExpansionChallenge.grandCanonical_limit"
       module: "MayerExpansion.Challenge"
       status: "adapted"
       note: "interactions of finite range on periodic cubes"
-    - source: "Mayer and Mayer 1940, (13.46)"
+    - source: "Mayer and Mayer 1940, (13.43) and (13.46)"
       lean: "MayerExpansionChallenge.virial_expansion"
       module: "MayerExpansion.Challenge"
       status: "adapted"
-      note: "the canonical ensemble on periodic cubes, for large volumes per particle"
+      note: "the canonical ensemble on periodic cubes, for large volumes per particle, with the convergence of the series"
 
 acknowledgements: >-
   Mathlib; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.
