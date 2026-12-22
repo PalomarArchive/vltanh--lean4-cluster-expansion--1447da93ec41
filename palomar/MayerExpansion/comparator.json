@@ -1,0 +1,20 @@
+{
+  "challenge_module": "MayerExpansion.Challenge",
+  "solution_module": "MayerExpansion.Solution",
+  "theorem_names": [
+    "MayerExpansionChallenge.pairProd_eq_sum_weight",
+    "MayerExpansionChallenge.mayer_first",
+    "MayerExpansionChallenge.mayer_second",
+    "MayerExpansionChallenge.log_partitionFunction",
+    "MayerExpansionChallenge.virial_remainder",
+    "MayerExpansionChallenge.grandCanonical_limit",
+    "MayerExpansionChallenge.virial_expansion"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

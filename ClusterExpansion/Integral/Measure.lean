@@ -185,6 +185,7 @@ section Prod
 variable {β : Type*} [DecidableEq β] {T : Finset V} {A : β → Finset V} {G : (V → X) → ℝ}
   {F : β → (V → X) → ℝ}
 
+omit [DecidableEq β] in
 private theorem prod_disjoint_aux (B : Finset β) (hA : (B : Set β).PairwiseDisjoint A)
     (hT : ∀ b ∈ B, Disjoint T (A b)) (hG : Measurable G) (hF : ∀ b, Measurable (F b))
     (hGA : ∀ b ∈ B, DependsOn G (↑(A b))ᶜ) (hFA : ∀ b ∈ B, DependsOn (F b) ↑(A b)) :
@@ -192,6 +193,7 @@ private theorem prod_disjoint_aux (B : Finset β) (hA : (B : Set β).PairwiseDis
         (∫ x, G x ∂posMeasure μ T) * ∏ b ∈ B, ∫ x, F b x ∂posMeasure μ (A b) ∧
       (Integrable G (posMeasure μ T) → (∀ b ∈ B, Integrable (F b) (posMeasure μ (A b))) →
         Integrable (fun x ↦ G x * ∏ b ∈ B, F b x) (posMeasure μ (T ∪ B.biUnion A))) := by
+  classical
   induction B using Finset.induction_on with
   | empty => simp
   | insert b B hb ih =>
@@ -249,7 +251,7 @@ theorem measurePreserving_shear [μ.IsAddLeftInvariant] {S : Finset V} {r : V �
       (f := fun i z ↦ a ⟨r i, hr i⟩ + z) fun i ↦ ?_).map_eq
     have : (i : V) ∈ S := by
       by_contra h
-      exact i.2 (hS _ h)
+      exact i.property (hS _ h)
     simp only [this, ite_true]
     exact measurePreserving_add_left μ _
 

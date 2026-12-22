@@ -26,6 +26,7 @@ theorem weight_bot (f : Sym2 V → R) : (⊥ : SimpleGraph V).weight f = 1 := by
   classical
   exact prod_eq_one fun e he ↦ by simp at he
 
+omit [DecidableEq V] in
 /-- The weight of the union of two graphs without a common edge is the product of their weights. -/
 theorem weight_sup (f : Sym2 V → R) {G H : SimpleGraph V} (h : Disjoint G H) :
     (G ⊔ H).weight f = G.weight f * H.weight f := by
@@ -83,12 +84,12 @@ theorem pairProd_eq_sum_weight (f : Sym2 V → R) (S : Finset V) :
     rw [mem_edgeSet] at hxy
     simpa using ⟨⟨h x y hxy, h y x hxy.symm⟩, hxy.ne⟩
 
-set_option linter.unusedSectionVars false in
+omit [DecidableEq V] in
 @[simp]
 theorem connSum_empty (f : Sym2 V → R) : connSum f ∅ = 0 := by
   simp [connSum, IsConnectedOn]
 
-set_option linter.unusedSectionVars false in
+omit [DecidableEq V] in
 @[simp]
 theorem connSum_singleton (f : Sym2 V → R) (i : V) : connSum f {i} = 1 := by
   classical
@@ -121,21 +122,26 @@ open scoped Classical in
 private noncomputable def comp (G : SimpleGraph V) (S : Finset V) (i : V) : Finset V :=
   {x ∈ S | (G.on S).Reachable i x}
 
+omit [Fintype V] [DecidableEq V] in
 private theorem mem_comp {G : SimpleGraph V} {S : Finset V} {i x : V} :
     x ∈ G.comp S i ↔ x ∈ S ∧ (G.on S).Reachable i x := by
   simp [comp]
 
+omit [Fintype V] [DecidableEq V] in
 private theorem comp_subset {G : SimpleGraph V} {S : Finset V} {i : V} : G.comp S i ⊆ S :=
   fun _ hx ↦ (mem_comp.1 hx).1
 
+omit [Fintype V] [DecidableEq V] in
 private theorem self_mem_comp {G : SimpleGraph V} {S : Finset V} {i : V} (hi : i ∈ S) :
     i ∈ G.comp S i := mem_comp.2 ⟨hi, .rfl⟩
 
+omit [Fintype V] [DecidableEq V] in
 private theorem mem_comp_of_adj {G : SimpleGraph V} {S : Finset V} {i x y : V}
     (hx : x ∈ G.comp S i) (hy : y ∈ S) (h : G.Adj x y) : y ∈ G.comp S i := by
   rw [mem_comp] at hx ⊢
   exact ⟨hy, hx.2.trans (Adj.reachable (on_adj.2 ⟨h, hx.1, hy⟩))⟩
 
+omit [Fintype V] [DecidableEq V] in
 private theorem isConnectedOn_comp {G : SimpleGraph V} {S : Finset V} {i : V} (hi : i ∈ S) :
     (G.on (G.comp S i)).IsConnectedOn (G.comp S i) := by
   have key {x : V} (hx : (G.on S).Reachable i x) : (G.on (G.comp S i)).Reachable i x := by
@@ -156,6 +162,7 @@ private theorem disjoint_of_adj {G H : SimpleGraph V} (h : ∀ x y, G.Adj x y �
   ext x y
   simpa using h x y
 
+omit [Fintype V] in
 /-- A graph on `S` is the union of its parts on the component of `i` and on the other points. -/
 private theorem on_comp_sup {G : SimpleGraph V} {S : Finset V} {i : V}
     (hG : ∀ x y, G.Adj x y → x ∈ S) : G.on (G.comp S i) ⊔ G.on (S \ G.comp S i) = G := by
@@ -170,6 +177,7 @@ private theorem on_comp_sup {G : SimpleGraph V} {S : Finset V} {i : V}
     have h2 : y ∈ G.comp S i → x ∈ G.comp S i := fun hy ↦ mem_comp_of_adj hy hx h.symm
     tauto
 
+omit [Fintype V] [DecidableEq V] in
 private theorem comp_eq {G H : SimpleGraph V} {S T : Finset V} {i : V} (hH : H.IsConnectedOn T)
     (hi : i ∈ T) (hTS : T ⊆ S) (hle : H ≤ G) (hT : ∀ x ∈ T, ∀ y ∈ S, G.Adj x y → y ∈ T) :
     G.comp S i = T := by
@@ -287,6 +295,7 @@ private theorem notMem_of_mem_insert_sdiff {S T : Finset V} {o x : V} (ho : o �
   · exact ho
   · exact (mem_sdiff.1 hx).2
 
+omit [Fintype V] in
 /-- A graph on `insert o S` is the union of its part on the component `T` of `j` after the
 removal of `o`, its edges from `o` to `T`, and its part on `o` and the points outside `T`. -/
 private theorem on_comp_sup_star_sup {G : SimpleGraph V} {S : Finset V} {o j : V}
@@ -303,6 +312,7 @@ private theorem on_comp_sup_star_sup {G : SimpleGraph V} {S : Finset V} {o j : V
     have h2 : y ∈ G.comp S j → x ∈ S → x ∈ G.comp S j := fun hy hx ↦ mem_comp_of_adj hy hx h.symm
     tauto
 
+omit [Fintype V] in
 /-- In a graph that connects `insert o S`, an edge joins `o` to the component of `j` after the
 removal of `o`. -/
 private theorem star_comp_ne_bot {G : SimpleGraph V} {S : Finset V} {o j : V} (ho : o ∉ S)
@@ -320,6 +330,7 @@ private theorem star_comp_ne_bot {G : SimpleGraph V} {S : Finset V} {o j : V} (h
       · exact mem_comp_of_adj ih hc hbc
   exact ho (comp_subset (key (hG.2.2 j (mem_insert_of_mem hj) o (mem_insert_self o S))))
 
+omit [Fintype V] in
 /-- A graph that connects `insert o S` connects `o` with the points outside the component of `j`
 after the removal of `o`. -/
 private theorem isConnectedOn_insert_sdiff_comp {G : SimpleGraph V} {S : Finset V} {o j : V}
@@ -451,7 +462,7 @@ section Map
 
 variable {W : Type*} [Fintype W] [DecidableEq W]
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [DecidableEq W] in
 private theorem weight_map (φ : V ↪ W) (f : Sym2 W → R) (G : SimpleGraph V) :
     (G.map φ).weight f = G.weight fun e ↦ f (e.map φ) := by
   classical
@@ -528,10 +539,11 @@ private theorem map_comap_of_adj {φ : V ↪ W} {G : SimpleGraph W} {S : Finset 
     obtain ⟨v, -, rfl⟩ := mem_map.1 (hG _ _ h.symm)
     exact ⟨u, v, h, rfl, rfl⟩
 
-set_option linter.unusedSectionVars false in
+omit [DecidableEq V] in
 /-- The sum over the connected graphs is unchanged when the points are renamed. -/
-theorem connSum_map {W : Type*} [Fintype W] [DecidableEq W] (φ : V ↪ W) (f : Sym2 W → R)
+theorem connSum_map {W : Type*} [Fintype W] (φ : V ↪ W) (f : Sym2 W → R)
     (S : Finset V) : connSum f (S.map φ) = connSum (fun e ↦ f (e.map φ)) S := by
+  classical
   symm
   refine sum_bij' (fun G _ ↦ G.map φ) (fun G _ ↦ G.comap φ) ?_ ?_ ?_ ?_ ?_
   · intro G hG
@@ -567,9 +579,9 @@ theorem twoConnSum_map {W : Type*} [Fintype W] [DecidableEq W] (φ : V ↪ W) (f
   · intro G _
     exact (weight_map φ f G).symm
 
-set_option linter.unusedSectionVars false in
+omit [Fintype V] in
 /-- The product over the pairs is unchanged when the points are renamed. -/
-theorem pairProd_map {W : Type*} [Fintype W] [DecidableEq W] (φ : V ↪ W) (f : Sym2 W → R)
+theorem pairProd_map {W : Type*} [DecidableEq W] (φ : V ↪ W) (f : Sym2 W → R)
     (S : Finset V) : pairProd f (S.map φ) = pairProd (fun e ↦ f (e.map φ)) S := by
   unfold pairProd
   rw [sym2_map, filter_map, prod_map]

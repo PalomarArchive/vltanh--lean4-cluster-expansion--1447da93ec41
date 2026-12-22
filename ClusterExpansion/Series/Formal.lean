@@ -207,24 +207,6 @@ namespace RepulsiveInteraction
 variable {X : Type*} [AddCommGroup X] [MeasurableSpace X] (h : RepulsiveInteraction X)
   (μ : Measure X)
 
-/-- The grand partition function `∑ Z_N z^N / N!`, as a formal power series in the activity. -/
-noncomputable def partitionSeries : ℝ⟦X⟧ := .mk fun N ↦ h.configIntegral μ N / N.factorial
-
-/-- The series `∑_{n ≥ 1} c_n z^n / n!` of the pressure in powers of the activity, with `c_n` the
-integral over the connected graphs on `n` points, one of them fixed. -/
-noncomputable def pressureSeries : ℝ⟦X⟧ :=
-  .mk fun n ↦ if n = 0 then 0 else h.clusterIntegral μ (n - 1) / n.factorial
-
-/-- The series `∑_{n ≥ 1} n c_n z^n / n!` of the density in powers of the activity. -/
-noncomputable def densitySeries : ℝ⟦X⟧ :=
-  .mk fun n ↦ if n = 0 then 0 else h.clusterIntegral μ (n - 1) / (n - 1).factorial
-
-/-- The virial series `ρ - ∑_{k ≥ 2} (k - 1) / k! D_k ρ^k` of the pressure in powers of the
-density. -/
-noncomputable def virialSeries : ℝ⟦X⟧ :=
-  .mk fun k ↦ if k = 0 then 0 else if k = 1 then 1 else
-    -((k - 1 : ℝ) / k.factorial * h.irreducibleIntegral μ (k - 1))
-
 /-- The series `∑_{n ≥ 0} c_{n+1} z^n / n!`, the density divided by the activity. -/
 private noncomputable def clusterSeries : ℝ⟦X⟧ :=
   .mk fun n ↦ h.clusterIntegral μ n / n.factorial

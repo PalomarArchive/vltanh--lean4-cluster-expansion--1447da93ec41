@@ -469,18 +469,19 @@ end Coefficients
 
 variable {D : ℕ} {h : RepulsiveInteraction (Fin D → ℝ)} {a : ℝ}
 
-/-- **The thermodynamic limit of the canonical ensemble**, at small activities: when the number of the
-particles divided by the volume tends to the density `ρ (z)`, the logarithm of `Z_N / N!` divided by the
-volume tends to `p (z) - ρ (z) log z`. -/
-theorem exists_tendsto_log_configIntegral (hD : 0 < D) (ha0 : 0 < a)
+/-- **The thermodynamic limit of the canonical ensemble**, at small activities: when the number of
+the particles divided by the volume tends to the density `ρ (z)`, the logarithm of `Z_N / N!`
+divided by the volume tends to `p (z) - ρ (z) log z`. -/
+theorem exists_tendsto_log_configIntegral (hD : 0 < D)
     (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0)
     (h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L))
     (hh' : ∀ L, 2 * a < L → IsPeriodization h (h' L)) :
     ∃ r > 0, ∀ z ∈ Set.Ioo 0 r, ∀ (N : ℕ → ℕ) (L : ℕ → ℝ) [∀ k, Fact (0 < L k)],
       Tendsto L atTop atTop →
       Tendsto (fun k ↦ (N k : ℝ) / L k ^ D) atTop (𝓝 (h.density volume z)) →
-      Tendsto (fun k ↦ Real.log ((h' (L k)).configIntegral volume (N k) / (N k).factorial) / L k ^ D)
-        atTop (𝓝 (h.pressure volume z - h.density volume z * Real.log z)) := by
+      Tendsto (fun k ↦
+        Real.log ((h' (L k)).configIntegral volume (N k) / (N k).factorial) / L k ^ D) atTop
+        (𝓝 (h.pressure volume z - h.density volume z * Real.log z)) := by
   have hint := integrable_of_range ha
   obtain ⟨r₀, hr₀, hr₀C, -, hdens⟩ := h.exists_density_strictMono volume hint
   set C := h.strength volume with hCdef
@@ -512,7 +513,7 @@ theorem exists_tendsto_log_configIntegral (hD : 0 < D) (ha0 : 0 < a)
   · filter_upwards [hfin] with k hk w hw
     exact ((h' (L k)).log_partitionFunction volume hw.1.le
       (by rw [(hh' _ hk).strength_eq ha hk.le]; exact hconv w hw)).1
-  · exact fun w hw ↦ tendsto_log_partitionFunction hD ha0 ha h' hh' hw.1.le (hconv w hw) hL
+  · exact fun w hw ↦ tendsto_log_partitionFunction ha h' hh' hw.1.le (hconv w hw) hL
   · intro k
     simp [configIntegral, SimpleGraph.pairProd]
   · filter_upwards [hfin] with k hk N

@@ -13,8 +13,8 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 /-! # The pressure and the density as functions of the activity
 
 For a repulsive interaction with `C = ∫ |h|`, the series in powers of the activity `z` converge for
-`e C z < 1`. At small activities the density increases with the activity, and the pressure is given by
-the virial expansion in powers of the density, with a remainder of the next order. -/
+`e C z < 1`. At small activities the density increases with the activity, and the pressure is given
+by the virial expansion in powers of the density, with a remainder of the next order. -/
 
 @[expose] public section
 
@@ -173,18 +173,6 @@ namespace RepulsiveInteraction
 
 variable {X : Type*} [AddCommGroup X] [MeasurableSpace X] (h : RepulsiveInteraction X)
   (μ : Measure X)
-
-/-- The pressure divided by `kT`, as a function of the activity. -/
-noncomputable def pressure (z : ℝ) : ℝ :=
-  ∑' n : ℕ, h.clusterIntegral μ n / (n + 1).factorial * z ^ (n + 1)
-
-/-- The density, as a function of the activity. -/
-noncomputable def density (z : ℝ) : ℝ :=
-  ∑' n : ℕ, h.clusterIntegral μ n / n.factorial * z ^ (n + 1)
-
-/-- The grand partition function `∑ Z_N z^N / N!` in a finite volume. -/
-noncomputable def partitionFunction (z : ℝ) : ℝ :=
-  ∑' N : ℕ, h.configIntegral μ N / N.factorial * z ^ N
 
 open PowerSeries in
 private theorem coeff_succ_pressureSeries (n : ℕ) :
@@ -348,8 +336,8 @@ private theorem absConv_partitionSeries [IsFiniteMeasure μ] (z : ℝ) :
   gcongr
   exact h.abs_configIntegral_le μ n
 
-/-- **Mayer's first theorem** for a finite volume: the logarithm of the grand partition function is the
-volume times the series of the pressure. -/
+/-- **Mayer's first theorem** for a finite volume: the logarithm of the grand partition function is
+the volume times the series of the pressure. -/
 theorem log_partitionFunction [IsFiniteMeasure μ] {z : ℝ} (hz0 : 0 ≤ z)
     (hz : Real.exp 1 * h.strength μ * z < 1) :
     0 < h.partitionFunction μ z ∧
@@ -387,8 +375,8 @@ theorem log_partitionFunction [IsFiniteMeasure μ] {z : ℝ} (hz0 : 0 ≤ z)
   rw [hexp]
   exact ⟨Real.exp_pos _, Real.log_exp _⟩
 
-/-- At small activities the density is a strictly increasing function of the activity with a positive
-derivative, between `z / 2` and `2 z`. -/
+/-- At small activities the density is a strictly increasing function of the activity with a
+positive derivative, between `z / 2` and `2 z`. -/
 theorem exists_density_strictMono (hh : Integrable h μ) :
     ∃ r > 0, Real.exp 1 * h.strength μ * r < 1 ∧ StrictMonoOn (h.density μ) (Set.Icc 0 r) ∧
       ∀ z ∈ Set.Icc 0 r, z / 2 ≤ h.density μ z ∧ h.density μ z ≤ 2 * z ∧
@@ -479,8 +467,8 @@ private theorem coeff_pressureSeries_sub (hh : Integrable h μ) (m : ℕ) :
   exact X_pow_dvd_iff.1 (dvd_mul_of_dvd_left (pow_dvd_pow_of_dvd (X_dvd_iff.2 h0) _) _)
 
 /-- **The virial expansion** with its remainder: at small activities the pressure is
-`ρ - ∑_{k=2}^m (k - 1) / k! D_k ρ^k` up to a multiple of `ρ^{m+1}`, with `ρ` the density and `D_k` the
-integral over the two-connected graphs on `k` points, one of them fixed. -/
+`ρ - ∑_{k=2}^m (k - 1) / k! D_k ρ^k` up to a multiple of `ρ^{m+1}`, with `ρ` the density and `D_k`
+the integral over the two-connected graphs on `k` points, one of them fixed. -/
 theorem exists_virial_remainder (hh : Integrable h μ) (m : ℕ) :
     ∃ r > 0, ∃ K, ∀ z ∈ Set.Icc 0 r,
       |h.pressure μ z - (h.density μ z - ∑ k ∈ Icc 2 m,

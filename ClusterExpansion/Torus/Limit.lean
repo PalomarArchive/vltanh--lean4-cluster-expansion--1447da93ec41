@@ -63,11 +63,11 @@ private theorem exists_inverse_of_strictMonoOn {f : ℝ → ℝ} {r : ℝ} (hr :
   obtain ⟨f', hf', hder⟩ := hd _ (hIcc y hy)
   exact ⟨f'⁻¹, hder.of_local_left_inverse hgc hf'.ne' (hnhds.mono hfg)⟩
 
-/-- **The virial expansion of the equation of state.** For `N` particles in a periodic cube of volume
-`N v`, the logarithm of `Z_N / N!` divided by `N` tends, for every large enough volume `v` per particle,
-to a limit `F (v)` as `N → ∞`. The derivative of `F` is the pressure `P` divided by `kT`, and
-`P v / kT = 1 - ∑_{k=2}^m (k - 1) / k! D_k v^{-(k-1)}` up to a multiple of `v^{-m}`. -/
-theorem exists_virial_expansion (hD : 0 < D) (ha0 : 0 < a)
+/-- **The virial expansion of the equation of state.** For `N` particles in a periodic cube of
+volume `N v`, the logarithm of `Z_N / N!` divided by `N` tends, for every large enough volume `v`
+per particle, to a limit `F (v)` as `N → ∞`. The derivative of `F` is the pressure `P` divided by
+`kT`, and `P v / kT = 1 - ∑_{k=2}^m (k - 1) / k! D_k v^{-(k-1)}` up to a multiple of `v^{-m}`. -/
+theorem exists_virial_expansion (hD : 0 < D)
     (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0)
     (h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L))
     (hh' : ∀ L, 2 * a < L → IsPeriodization h (h' L)) :
@@ -81,7 +81,7 @@ theorem exists_virial_expansion (hD : 0 < D) (ha0 : 0 < a)
           K * (v⁻¹) ^ m := by
   have hint := integrable_of_range ha
   obtain ⟨r₁, hr₁, hr₁C, hmono, hdens⟩ := h.exists_density_strictMono volume hint
-  obtain ⟨r₂, hr₂, hcan⟩ := exists_tendsto_log_configIntegral hD ha0 ha h' hh'
+  obtain ⟨r₂, hr₂, hcan⟩ := exists_tendsto_log_configIntegral hD ha h' hh'
   have hC : 0 ≤ h.strength volume := integral_nonneg fun x ↦ abs_nonneg _
   set r := min r₁ r₂ with hr
   have hr0 : 0 < r := lt_min hr₁ hr₂

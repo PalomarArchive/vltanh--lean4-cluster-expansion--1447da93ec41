@@ -1,5 +1,6 @@
 module
 
+public import ClusterExpansion.Defs
 public import ClusterExpansion.Graph.Basic
 public import ClusterExpansion.Graph.Block
 public import ClusterExpansion.Graph.Component

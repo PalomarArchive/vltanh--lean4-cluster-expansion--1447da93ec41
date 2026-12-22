@@ -112,7 +112,7 @@ private theorem exists_map_eq {V : Type*} (S : Finset V) :
   ext i
   simp only [mem_map, mem_univ, true_and, Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
     Function.Embedding.subtype_apply]
-  exact ⟨fun ⟨k, hk⟩ ↦ hk ▸ (S.equivFin.symm k).2, fun hi ↦ ⟨S.equivFin ⟨i, hi⟩, by simp⟩⟩
+  exact ⟨fun ⟨k, hk⟩ ↦ hk ▸ (S.equivFin.symm k).property, fun hi ↦ ⟨S.equivFin ⟨i, hi⟩, by simp⟩⟩
 
 omit [MeasurableSpace X] [MeasurableAdd₂ X] [MeasurableNeg X] in
 /-- An enumeration of a root and a finite set of other points. -/
@@ -184,13 +184,13 @@ theorem integral_connSum {i : V} (hi : i ∈ T) :
   rw [insert_erase hi, card_erase_of_mem hi] at h2
   simpa [h2] using h1
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableAdd₂ X] [MeasurableNeg X] [SigmaFinite μ] [μ.IsAddLeftInvariant] in
 @[simp] theorem clusterIntegral_zero : h.clusterIntegral μ 0 = 1 := by
   have h1 : (univ : Finset (Fin (0 + 1))) = {0} := rfl
   simp only [clusterIntegral, h1, connSum_singleton]
   rw [Measure.pi_of_empty (fun _ : Fin 0 ↦ μ), integral_dirac]
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableAdd₂ X] [MeasurableNeg X] [SigmaFinite μ] [μ.IsAddLeftInvariant] in
 @[simp] theorem irreducibleIntegral_zero : h.irreducibleIntegral μ 0 = 0 := by
   have h1 : ∀ f : Sym2 (Fin (0 + 1)) → ℝ, twoConnSum f univ = 0 := fun f ↦ by
     classical

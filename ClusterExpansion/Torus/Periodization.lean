@@ -29,12 +29,6 @@ namespace RepulsiveInteraction
 
 variable {D : ℕ}
 
-/-- `hL` is the interaction `h` on the periodic cube of side `L`: its value at a point of the cube of
-side `L` centred at the origin is that of `h`. -/
-def IsPeriodization {L : ℝ} (h : RepulsiveInteraction (Fin D → ℝ))
-    (hL : RepulsiveInteraction (Fin D → AddCircle L)) : Prop :=
-  ∀ x : Fin D → ℝ, (∀ k, |x k| ≤ L / 2) → hL (fun k ↦ (x k : AddCircle L)) = h x
-
 variable {h : RepulsiveInteraction (Fin D → ℝ)} {a : ℝ}
 
 /-- The sum over the connected graphs is a measurable function of the positions. -/

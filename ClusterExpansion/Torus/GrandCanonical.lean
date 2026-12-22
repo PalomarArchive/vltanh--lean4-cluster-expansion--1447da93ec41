@@ -39,9 +39,8 @@ private theorem summable_tree_bound {C z : ℝ} (hC : 0 ≤ C) (hz0 : 0 ≤ z)
     _ ≤ Real.exp 1 ^ (n + 1) * (C ^ n * z ^ (n + 1)) := by gcongr
     _ = _ := by ring
 
-set_option linter.unusedVariables false in
 /-- **The thermodynamic limit of the grand canonical ensemble.** -/
-theorem tendsto_log_partitionFunction (hD : 0 < D) (ha0 : 0 < a)
+theorem tendsto_log_partitionFunction
     (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0)
     (h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L))
     (hh' : ∀ L, 2 * a < L → IsPeriodization h (h' L))

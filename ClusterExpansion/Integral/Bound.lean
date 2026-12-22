@@ -218,8 +218,9 @@ private theorem comp_map_subtype_congr (h : ∀ i ∈ S, ∀ j ∈ S, f s(i, j) 
       fun e ↦ g (e.map (Function.Embedding.subtype (· ∈ S))) := by
   ext e
   induction e using Sym2.ind with
-  | h i j => exact h i i.2 j j.2
+  | h i j => exact h i i.property j j.property
 
+omit [DecidableEq V] in
 /-- The sum over the connected graphs on `S` depends only on the weights of the pairs of points of
 `S`. -/
 theorem connSum_congr (h : ∀ i ∈ S, ∀ j ∈ S, f s(i, j) = g s(i, j)) :
@@ -232,6 +233,7 @@ theorem twoConnSum_congr (h : ∀ i ∈ S, ∀ j ∈ S, f s(i, j) = g s(i, j)) :
     twoConnSum f S = twoConnSum g S := by
   rw [← map_subtype S, twoConnSum_map, twoConnSum_map, comp_map_subtype_congr h]
 
+omit [Fintype V] in
 /-- The product over the pairs of points of `S` depends only on the weights of these pairs. -/
 theorem pairProd_congr (h : ∀ i ∈ S, ∀ j ∈ S, f s(i, j) = g s(i, j)) :
     pairProd f S = pairProd g S := by
@@ -277,11 +279,13 @@ theorem abs_edge_le_one (x : V → X) (e : Sym2 V) : |h.edge x e| ≤ 1 := by
 
 variable [Fintype V] [DecidableEq V]
 
+omit [DecidableEq V] in
 /-- The sum over the connected graphs on `S` depends only on the positions of the points of `S`. -/
 theorem dependsOn_connSum (S : Finset V) :
     DependsOn (fun x : V → X ↦ connSum (h.edge x) S) ↑S := fun _ _ hxy ↦
   connSum_congr fun _ hi _ hj ↦ h.edge_congr hxy hi hj
 
+omit [DecidableEq V] in
 /-- The sum over the connected graphs on `S`, for the absolute values of the weights, depends only
 on the positions of the points of `S`. -/
 theorem dependsOn_connSum_abs (S : Finset V) :
@@ -294,6 +298,7 @@ theorem dependsOn_twoConnSum (S : Finset V) :
     DependsOn (fun x : V → X ↦ twoConnSum (h.edge x) S) ↑S := fun _ _ hxy ↦
   twoConnSum_congr fun _ hi _ hj ↦ h.edge_congr hxy hi hj
 
+omit [Fintype V] in
 /-- The product over the pairs of points of `S` depends only on the positions of the points of `S`.
 -/
 theorem dependsOn_pairProd (S : Finset V) :

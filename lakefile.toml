@@ -2,12 +2,14 @@ name = "ClusterExpansion"
 version = "0.1.0"
 keywords = ["math", "statistical-mechanics", "combinatorics", "cluster-expansion", "virial-expansion"]
 description = "Mayer's cluster and virial expansions in Lean 4: connected and two-connected graphs, convergence for repulsive interactions, and the thermodynamic limit"
-defaultTargets = ["ClusterExpansion"]
+defaultTargets = ["ClusterExpansion", "Palomar"]
 
 [leanOptions]
 pp.unicode.fun = true
 autoImplicit = false
 maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
 
 [[require]]
 name = "mathlib"
@@ -17,3 +19,10 @@ rev = "v4.37.0-rc1"
 [[lean_lib]]
 name = "ClusterExpansion"
 globs = ["ClusterExpansion.*"]
+
+# The Challenge and the Solution of the Palomar entry, as the modules `MayerExpansion.Challenge` and
+# `MayerExpansion.Solution` of the source directory `palomar/`.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+globs = ["MayerExpansion.+"]
