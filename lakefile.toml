@@ -1,0 +1,19 @@
+name = "ClusterExpansion"
+version = "0.1.0"
+keywords = ["math", "statistical-mechanics", "combinatorics", "cluster-expansion", "virial-expansion"]
+description = "Mayer's cluster and virial expansions in Lean 4: connected and two-connected graphs, convergence for repulsive interactions, and the thermodynamic limit"
+defaultTargets = ["ClusterExpansion"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "ClusterExpansion"
+globs = ["ClusterExpansion.*"]
