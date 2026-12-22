@@ -15,7 +15,7 @@ Works cited in the README, in the metadata and in the module docstrings.
 - J. L. Lebowitz, O. Penrose, *Convergence of virial expansions*, J. Math. Phys. 5 (1964) 841–847.
   https://doi.org/10.1063/1.1704186
 - P. Leroux, *Enumerative problems inspired by Mayer's theory of cluster integrals*, Electron. J. Combin.
-  11 (2004), #R32. [arXiv:math/0401001](https://arxiv.org/abs/math/0401001)
+  11 (2004), #R32. https://doi.org/10.37236/1785, [arXiv:math/0401001](https://arxiv.org/abs/math/0401001)
 - J. E. Mayer, *The statistical mechanics of condensing systems. I*, J. Chem. Phys. 5 (1937) 67–73.
   https://doi.org/10.1063/1.1749933
 - J. E. Mayer, M. G. Mayer, *Statistical Mechanics*, Wiley (1940).
@@ -23,8 +23,12 @@ Works cited in the README, in the metadata and in the module docstrings.
 - M. Michelen, W. Perkins, *Analyticity for classical gasses via recursion*, Commun. Math. Phys. 399
   (2023) 367–388. https://doi.org/10.1007/s00220-022-04559-8,
   [arXiv:2008.00972](https://arxiv.org/abs/2008.00972)
+- T. X. Nguyen, R. Fernández, *Convergence of cluster and virial expansions for repulsive classical gases*,
+  J. Stat. Phys. 179 (2020) 448–484. https://doi.org/10.1007/s10955-020-02536-w
 - O. Penrose, *Convergence of fugacity expansions for fluids and lattice gases*, J. Math. Phys. 4 (1963)
   1312–1320. https://doi.org/10.1063/1.1703906
+- S. Poghosyan, D. Ueltschi, *Abstract cluster expansion with applications to statistical mechanical
+  systems*, J. Math. Phys. 50 (2009) 053509. https://doi.org/10.1063/1.3124770
 - A. Procacci, S. A. Yuhjtman, *Convergence of Mayer and virial expansions and the Penrose tree-graph
   identity*, Lett. Math. Phys. 107 (2017) 31–46. https://doi.org/10.1007/s11005-016-0918-7,
   [arXiv:1508.07379](https://arxiv.org/abs/1508.07379)

@@ -141,7 +141,8 @@ Full references: [`docs/REFERENCES.md`](docs/REFERENCES.md).
   the convergence of the virial expansion, with an explicit range of densities, and the exchange of the
   limit of large systems with the derivative.
 - Penrose's tree-graph identity gives the bound by the number of trees; Procacci and Yuhjtman (2017)
-  prove it in general form. Fernández, Procacci and Scoppola (2007) have a larger radius for hard spheres.
+  prove it in general form. Fernández, Procacci and Scoppola (2007) have a larger radius for hard spheres, and
+  Nguyen and Fernández (2020) a larger range for their virial series.
 - Pulvirenti and Tsagkarogiannis (2012) expand directly in the canonical ensemble. Jansen, Tate,
   Tsagkarogiannis and Ueltschi (2014) treat mixtures, with two-connected graphs from the dissymmetry
   theorem.
@@ -156,7 +157,7 @@ Proofs. Read as text, not built; no code of them is used.
 | Project | Contents |
 | --- | --- |
 | [cluster-expansion-lean](https://github.com/24high/cluster-expansion-lean) (Lean 4) | abstract polymers on a finite set: the criteria of Kotecký and Preiss, Dobrushin, and Fernández and Procacci, the Penrose tree-graph bound, the limit of large systems |
-| [Botge](https://github.com/MrewyOrg/Botge) (Lean 4) | the Penrose tree-graph inequality and the criterion of Kotecký and Preiss for finite polymer gases |
+| [Botge](https://github.com/MrewyOrg/Botge/tree/main/analysis/proofs/lean) (Lean 4) | the Penrose tree-graph inequality and the criterion of Kotecký and Preiss for finite polymer gases |
 | [Mathlib, pull request 42888](https://github.com/leanprover-community/mathlib4/pull/42888) (open) | abstract polymers and the criterion of Kotecký and Preiss |
 | [hs-virial-nbc-identity](https://github.com/ukiyois/hs-virial-nbc-identity) (Lean 4) | the cluster integrals of hard spheres as sums over spanning trees, and a bound for the volume of the region of each tree in dimension three |
 | [hard-disk-b5-lean](https://github.com/TEAM-42KR/hard-disk-b5-lean) (Lean 4) | the virial coefficients of hard discs, defined by sums over two-connected graphs, and a formula for the fifth; the expansion itself is not derived |
@@ -175,7 +176,7 @@ two ensembles for such a gas.
 
 | Result | Shorter argument | What it needs |
 | --- | --- | --- |
-| the radius `1 / (e C)` of the expansion in the activity | induction on the graph sum itself at fixed positions, by removing one vertex: `0 ≤ (-1)^{n-1} k (U) ≤ t (U)`, with `k` the sum over the connected graphs on the `n` points of `U` and `t` the sum over the trees of the products of the `\|f e\|`. Integrated, the trees with a root have the series `T = z exp (C T)`, whose partial sums stay below `1 / C` for `0 ≤ z ≤ 1 / (e C)`. It gives the alternating signs too, without Abel's identity or Cayley's formula | the sum over the partitions of the other vertices into components, for connected graphs and for trees; for the bound `(n + 1)^{n - 1} Cⁿ` of each integral, also the integral of each tree and the number of trees. On paper; the inequality checked by enumeration for at most five points |
+| the radius `1 / (e C)` of the expansion in the activity | induction on the graph sum itself at fixed positions, by removing one vertex: `0 ≤ (-1)^{n-1} k (U) ≤ t (U)`, with `k` the sum over the connected graphs on the `n` points of `U` and `t` the sum over the trees of the products of the `\|f e\|`. Integrated, the trees with a root have the series `T = z exp (C T)`, whose partial sums stay below `1 / C` for `0 ≤ z ≤ 1 / (e C)`. It gives the alternating signs too, without Abel's identity or Cayley's formula | the sum over the partitions of the other vertices into components, for connected graphs and for trees; for the bound `(n + 1)^{n - 1} Cⁿ` of each integral, also the integral of each tree and the number of trees. The bound is Proposition 6.1 of Poghosyan and Ueltschi (2009); the inequality is checked by enumeration for at most five points |
 | the virial expansion with its remainder | the remainders are the tails of the convergent virial series, all on one range of densities | the coefficients of the pressure as an analytic function of the density without the remainders: a theorem that the composition of analytic functions is the substitution of their formal power series, which Mathlib does not have for `PowerSeries.subst`. On paper |
 
 ## Using the library
