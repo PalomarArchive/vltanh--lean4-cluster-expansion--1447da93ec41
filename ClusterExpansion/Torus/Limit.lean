@@ -1,5 +1,6 @@
 module
 
+public import ClusterExpansion.Series.Virial
 public import ClusterExpansion.Torus.Canonical
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -10,8 +11,8 @@ A gas in a periodic cube of side `L` in dimension `D`, with a repulsive interact
 In the limit of large `L` the logarithm of the grand partition function, divided by the volume,
 tends to the pressure as a function of the activity. In the limit of a large number `N` of particles
 with a fixed volume per particle, the logarithm of the configuration integral, divided by `N`, tends
-to a function of the volume per particle, and the derivative of this function, the pressure, has the
-virial expansion.
+to a function of the volume per particle. The derivative of this function, the pressure divided by
+`kT`, is the sum of the virial series.
 
 ## Main results
 
@@ -65,8 +66,10 @@ private theorem exists_inverse_of_strictMonoOn {f : ℝ → ℝ} {r : ℝ} (hr :
 
 /-- **The virial expansion of the equation of state.** For `N` particles in a periodic cube of
 volume `N v`, the logarithm of `Z_N / N!` divided by `N` tends, for every large enough volume `v`
-per particle, to a limit `F (v)` as `N → ∞`. The derivative of `F` is the pressure `P` divided by
-`kT`, and `P v / kT = 1 - ∑_{k=2}^m (k - 1) / k! D_k v^{-(k-1)}` up to a multiple of `v^{-m}`. -/
+per particle, to a limit `F (v)` as `N → ∞`. The derivative `P` of `F` is the pressure divided by
+`kT`, and `P (v) v = 1 - ∑_{k ≥ 2} (k - 1) / k! D_k v^{-(k-1)}`, where the series converges
+absolutely; in the statement its index is `k - 2`. For every `m`, the sum of the terms with `k ≤ m`
+gives `P (v) v` up to a multiple of `v^{-m}`. -/
 theorem exists_virial_expansion (hD : 0 < D)
     (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0)
     (h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L))
@@ -76,16 +79,23 @@ theorem exists_virial_expansion (hD : 0 < D)
         Tendsto (fun N : ℕ ↦ Real.log ((h' (L N)).configIntegral volume N / N.factorial) / N) atTop
           (𝓝 (F v))) ∧
       (∀ v > v₀, HasDerivAt F (P v) v) ∧
+      (∀ v > v₀,
+        Summable (fun k : ℕ ↦ |(k + 1 : ℝ) / (k + 2).factorial *
+          h.irreducibleIntegral volume (k + 1) * (v⁻¹) ^ (k + 1)|) ∧
+        P v * v = 1 - ∑' k : ℕ, (k + 1 : ℝ) / (k + 2).factorial *
+          h.irreducibleIntegral volume (k + 1) * (v⁻¹) ^ (k + 1)) ∧
       ∀ m : ℕ, ∃ K, ∀ v > v₀, |P v * v - (1 - ∑ k ∈ Icc 2 m,
         (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral volume (k - 1) * (v⁻¹) ^ (k - 1))| ≤
           K * (v⁻¹) ^ m := by
   have hint := integrable_of_range ha
   obtain ⟨r₁, hr₁, hr₁C, hmono, hdens⟩ := h.exists_density_strictMono volume hint
   obtain ⟨r₂, hr₂, hcan⟩ := exists_tendsto_log_configIntegral hD ha h' hh'
+  obtain ⟨r₃, hr₃, hrem⟩ := h.exists_virial_remainder volume hint
+  obtain ⟨r₄, hr₄, hser⟩ := h.exists_hasSum_virial volume hint
   have hC : 0 ≤ h.strength volume := integral_nonneg fun x ↦ abs_nonneg _
-  set r := min r₁ r₂ with hr
-  have hr0 : 0 < r := lt_min hr₁ hr₂
-  have hsub : Set.Icc 0 r ⊆ Set.Icc 0 r₁ := Set.Icc_subset_Icc_right (min_le_left _ _)
+  obtain ⟨r, hr0, hrr₁, hrr₂, hrr₃, hrr₄⟩ : ∃ r > 0, r ≤ r₁ ∧ r ≤ r₂ ∧ r ≤ r₃ ∧ r ≤ r₄ :=
+    ⟨min (min r₁ r₂) (min r₃ r₄), by positivity, by simp, by simp, by simp, by simp⟩
+  have hsub : Set.Icc 0 r ⊆ Set.Icc 0 r₁ := Set.Icc_subset_Icc_right hrr₁
   set ρ := h.density volume with hρ
   set p := h.pressure volume with hp
   have hρ0 : ρ 0 = 0 := by
@@ -98,9 +108,9 @@ theorem exists_virial_expansion (hD : 0 < D)
     ⟨inv_pos.mpr ((inv_pos.mpr hρr).trans hv), inv_lt_of_inv_lt₀ hρr hv⟩
   have hpder : ∀ z ∈ Set.Ioc 0 r, HasDerivAt p (ρ z / z) z := fun z hz ↦
     h.hasDerivAt_pressure volume hint hz.1
-      (lt_of_le_of_lt (by gcongr; exact hz.2.trans (min_le_left _ _)) hr₁C)
+      (lt_of_le_of_lt (by gcongr; exact hz.2.trans hrr₁) hr₁C)
   refine ⟨(ρ r)⁻¹, inv_pos.mpr hρr, fun v ↦ v * p (g v⁻¹) - Real.log (g v⁻¹), fun v ↦ p (g v⁻¹),
-    fun v hv L _ hL ↦ ?_, fun v hv ↦ ?_, fun m ↦ ?_⟩
+    fun v hv L _ hL ↦ ?_, fun v hv ↦ ?_, fun v hv ↦ ?_, fun m ↦ ?_⟩
   · obtain ⟨hz, hρz, -⟩ := hg _ (hinv v hv)
     have hv0 : 0 < v := (inv_pos.mpr hρr).trans hv
     have hLD : Tendsto (fun N ↦ L N ^ D) atTop atTop :=
@@ -109,7 +119,7 @@ theorem exists_virial_expansion (hD : 0 < D)
       refine tendsto_atTop.mpr fun B ↦ ?_
       filter_upwards [hLD.eventually_gt_atTop (|B| ^ D)] with N hN
       exact (le_abs_self B).trans (lt_of_pow_lt_pow_left₀ D (Fact.out (p := 0 < L N)).le hN).le
-    have hlim := hcan (g v⁻¹) ⟨hz.1, hz.2.trans_le (min_le_right _ _)⟩ (fun N ↦ N) L hLtop (by
+    have hlim := hcan (g v⁻¹) ⟨hz.1, hz.2.trans_le hrr₂⟩ (fun N ↦ N) L hLtop (by
       rw [hρz]
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [hL, eventually_gt_atTop 0] with N hN hN0
@@ -134,35 +144,36 @@ theorem exists_virial_expansion (hD : 0 < D)
     simp only [id, Function.comp_apply]
     field_simp
     ring
-  · obtain ⟨s, hs, K, hK⟩ := h.exists_virial_remainder volume hint m
-    set R : ℝ → ℝ := fun z ↦ p z - (ρ z - ∑ k ∈ Icc 2 m,
-      (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral volume (k - 1) * ρ z ^ k) with hR
-    have hcontρ : ContinuousOn ρ (Set.Icc (min s r) r) := fun z hz ↦
-      (hdens z (hsub ⟨(lt_min hs hr0).le.trans hz.1, hz.2⟩)).2.2.choose_spec.2.continuousAt
-        |>.continuousWithinAt
-    have hcontp : ContinuousOn p (Set.Icc (min s r) r) := fun z hz ↦
-      (hpder z ⟨(lt_min hs hr0).trans_le hz.1, hz.2⟩).continuousAt.continuousWithinAt
-    have hposρ : ∀ z ∈ Set.Ioc 0 r, 0 < ρ z := fun z hz ↦ by
-      linarith [(hdens z (hsub ⟨hz.1.le, hz.2⟩)).1, hz.1]
-    have hcontR : ContinuousOn (fun z ↦ R z / ρ z ^ (m + 1)) (Set.Icc (min s r) r) := by
-      refine ContinuousOn.div ?_ (hcontρ.pow _) fun z hz ↦
-        (pow_pos (hposρ z ⟨(lt_min hs hr0).trans_le hz.1, hz.2⟩) _).ne'
-      exact hcontp.sub (hcontρ.sub (continuousOn_finsetSum _ fun k _ ↦
-        continuousOn_const.mul (hcontρ.pow k)))
-    obtain ⟨K', hK'⟩ := isCompact_Icc.exists_bound_of_continuousOn hcontR
-    have hbound : ∀ z ∈ Set.Ioc 0 r, |R z| ≤ max K K' * ρ z ^ (m + 1) := by
-      intro z hz
-      have hρz := pow_pos (hposρ z hz) (m + 1)
-      rcases le_total z (min s r) with hzs | hzs
-      · exact (hK z ⟨hz.1.le, hzs.trans (min_le_left _ _)⟩).trans (by gcongr; exact le_max_left _ _)
-      · have := hK' z ⟨hzs, hz.2⟩
-        rw [Real.norm_eq_abs, abs_div, abs_of_pos hρz, div_le_iff₀ hρz] at this
-        exact this.trans (by gcongr; exact le_max_right _ _)
-    refine ⟨max K K', fun v hv ↦ ?_⟩
+  -- the terms of the virial series at the density `v⁻¹`, multiplied by `v`
+  · obtain ⟨hz, hρz, -⟩ := hg _ (hinv v hv)
+    have hv0 : 0 < v := (inv_pos.mpr hρr).trans hv
+    obtain ⟨h1, h2⟩ := hser _ ⟨hz.1.le, hz.2.le.trans hrr₄⟩
+    rw [hρz] at h1 h2
+    have hterm : ∀ k : ℕ, (k + 1 : ℝ) / (k + 2).factorial * h.irreducibleIntegral volume (k + 1) *
+        (v⁻¹) ^ (k + 1) =
+          -v * (PowerSeries.coeff (k + 2) (h.virialSeries volume) * (v⁻¹) ^ (k + 2)) := by
+      intro k
+      rw [virialSeries, PowerSeries.coeff_mk, ite_eq_right (by lia), ite_eq_right (by lia),
+        pow_succ (v⁻¹) (k + 1), show k + 2 - 1 = k + 1 by lia]
+      push_cast
+      field_simp
+      ring
+    simp only [hterm]
+    constructor
+    · refine (((summable_nat_add_iff 2).mpr h1).mul_left v).congr fun k ↦ ?_
+      rw [abs_mul (-v), abs_neg, abs_of_pos hv0]
+    · have hc0 : PowerSeries.coeff 0 (h.virialSeries volume) = 0 := by simp [virialSeries]
+      have hc1 : PowerSeries.coeff 1 (h.virialSeries volume) = 1 := by simp [virialSeries]
+      rw [h2, ← h1.of_abs.sum_add_tsum_nat_add 2, sum_range_succ, sum_range_one, hc0, hc1,
+        tsum_mul_left]
+      field_simp
+      ring
+  · obtain ⟨K, hK⟩ := hrem m
+    refine ⟨K, fun v hv ↦ ?_⟩
     obtain ⟨hz, hρz, -⟩ := hg _ (hinv v hv)
     have hv0 : 0 < v := (inv_pos.mpr hρr).trans hv
-    have hb := hbound _ ⟨hz.1, hz.2.le⟩
-    simp only [hR, hρz] at hb
+    have hb := hK _ ⟨hz.1.le, hz.2.le.trans hrr₃⟩
+    rw [hρz] at hb
     have hsum : (∑ k ∈ Icc 2 m, (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral volume (k - 1) *
         (v⁻¹) ^ (k - 1)) = v * ∑ k ∈ Icc 2 m, (k - 1 : ℝ) / k.factorial *
           h.irreducibleIntegral volume (k - 1) * (v⁻¹) ^ k := by
@@ -176,7 +187,7 @@ theorem exists_virial_expansion (hD : 0 < D)
           h.irreducibleIntegral volume (k - 1) * (v⁻¹) ^ k))| := by
           congr 1
           rw [mul_sub, mul_sub, mul_inv_cancel₀ hv0.ne', mul_comm v (p _)]
-      _ ≤ v * (max K K' * (v⁻¹) ^ (m + 1)) := by
+      _ ≤ v * (K * (v⁻¹) ^ (m + 1)) := by
           rw [abs_mul, abs_of_pos hv0]; gcongr
       _ = _ := by rw [pow_succ]; field_simp
 

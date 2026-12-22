@@ -7,6 +7,8 @@
     "MayerExpansionChallenge.mayer_second",
     "MayerExpansionChallenge.log_partitionFunction",
     "MayerExpansionChallenge.virial_remainder",
+    "MayerExpansionChallenge.virial_convergence",
+    "MayerExpansionChallenge.exists_periodization",
     "MayerExpansionChallenge.grandCanonical_limit",
     "MayerExpansionChallenge.virial_expansion"
   ],

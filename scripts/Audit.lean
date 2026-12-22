@@ -1,7 +1,12 @@
 module
 
 public meta import Lean.Elab.Command
--- One `import all ClusterExpansion
+-- One `import all` line per module of the library and per Solution of `palomar/`, so that the
+-- proofs are visible (the module system hides them from a plain `import`). Generate the lines with
+--   { find ClusterExpansion ClusterExpansion.lean -name '*.lean'; cd palomar && find . -name \
+--     Solution.lean; } | sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+-- No Challenge is imported: each holds a copy of definitions of the library.
+import all ClusterExpansion
 import all ClusterExpansion.Defs
 import all ClusterExpansion.Graph.Basic
 import all ClusterExpansion.Graph.Block
@@ -12,6 +17,7 @@ import all ClusterExpansion.Integral.Measure
 import all ClusterExpansion.Integral.Recursion
 import all ClusterExpansion.Series.Convergent
 import all ClusterExpansion.Series.Formal
+import all ClusterExpansion.Series.Virial
 import all ClusterExpansion.Torus.Canonical
 import all ClusterExpansion.Torus.GrandCanonical
 import all ClusterExpansion.Torus.Limit
@@ -48,6 +54,8 @@ meta def solutionResults : List Name :=
    ``MayerExpansionChallenge.mayer_second,
    ``MayerExpansionChallenge.log_partitionFunction,
    ``MayerExpansionChallenge.virial_remainder,
+   ``MayerExpansionChallenge.virial_convergence,
+   ``MayerExpansionChallenge.exists_periodization,
    ``MayerExpansionChallenge.grandCanonical_limit,
    ``MayerExpansionChallenge.virial_expansion]
 

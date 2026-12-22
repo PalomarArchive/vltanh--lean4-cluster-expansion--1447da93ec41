@@ -37,20 +37,28 @@ two-connected graphs. After
   connected and the two-connected graphs on `n + 1` particles, one of them at the origin; `D_k`
   stands for `irreducibleIntegral μ (k - 1)`, which is `(k - 1)!` times Mayer's `β_{k-1}`. The graph
   with one edge is two-connected on its two points.
-* `pressure μ z` is the pressure divided by `kT`, and `density μ z` the density, as functions of the
-  activity; `partitionSeries`, `pressureSeries` and `densitySeries` are the formal power series, and
-  `virialSeries` is `ρ - ∑_{k ≥ 2} (k - 1) / k! D_k ρ^k`.
+* `pressure μ z` and `density μ z` are the sums of the series in the activity for the pressure
+  divided by `kT` and for the density; `partitionSeries`, `pressureSeries` and `densitySeries` are
+  the formal power series, and `virialSeries` is `ρ - ∑_{k ≥ 2} (k - 1) / k! D_k ρ^k`.
 * `strength μ` is `C = ∫ |h|`. `IsPeriodization h h'` says that `h'` is the interaction `h` on the
   periodic cube.
-* For real numbers Lean has `x / 0 = 0` and `log 0 = 0`.
+* For real numbers Lean has `x / 0 = 0` and `log 0 = 0`. The sum of a series that does not converge
+  absolutely and the integral of a function that is not integrable are `0`. So `pressure`, `density`
+  and the integrals over graphs have their meaning where the series converge and the functions are
+  integrable; the statements assume that `h` is integrable, or it is so because the volume or the
+  range is finite.
 
 ## Statements
 
 * `pairProd_eq_sum_weight`: the product over the pairs as a sum over graphs, which ties the
   definition of the weights to the integrand of `Z_N`.
 * `mayer_first`, `mayer_second`: Mayer's two theorems, as identities of formal power series.
-* `log_partitionFunction`, `virial_remainder`: the expansions as convergent series, for `e C z < 1`
-  and at small activities.
+* `log_partitionFunction`: the expansion in the activity as a convergent series, for `0 ≤ z` and
+  `e C z < 1`.
+* `virial_remainder`, `virial_convergence`: the virial expansion at small activities, with a
+  remainder of every order and as a convergent series.
+* `exists_periodization`: an interaction of finite range has a periodization on every large enough
+  periodic cube.
 * `grandCanonical_limit`, `virial_expansion`: the limit of large systems, for interactions of finite
   range. -/
 
@@ -233,8 +241,8 @@ theorem mayer_second (hh : Integrable h μ) :
     h.pressureSeries μ = (h.virialSeries μ).subst (h.densitySeries μ) := by
   sorry
 
-/-- **Convergence** for `e C z < 1`, with `C = ∫ |h|`: in a finite volume the logarithm of the grand
-partition function is the volume times the pressure. -/
+/-- **Convergence** for `0 ≤ z` and `e C z < 1`, with `C = ∫ |h|`: in a finite volume the logarithm
+of the grand partition function is the volume times the pressure. -/
 theorem log_partitionFunction [IsFiniteMeasure μ] {z : ℝ} (hz0 : 0 ≤ z)
     (hz : Real.exp 1 * h.strength μ * z < 1) :
     0 < h.partitionFunction μ z ∧
@@ -243,12 +251,20 @@ theorem log_partitionFunction [IsFiniteMeasure μ] {z : ℝ} (hz0 : 0 ≤ z)
 
 /-- **The virial expansion with its remainder**: at small activities the pressure is the virial
 polynomial of the density of any degree `m`, up to a multiple of the power `m + 1` of the density.
--/
-theorem virial_remainder (hh : Integrable h μ) (m : ℕ) :
-    ∃ r > 0, ∃ K, ∀ z ∈ Set.Icc 0 r,
+The range of activities does not depend on `m`. -/
+theorem virial_remainder (hh : Integrable h μ) :
+    ∃ r > 0, ∀ m : ℕ, ∃ K, ∀ z ∈ Set.Icc 0 r,
       |h.pressure μ z - (h.density μ z - ∑ k ∈ Icc 2 m,
         (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral μ (k - 1) * h.density μ z ^ k)| ≤
         K * h.density μ z ^ (m + 1) := by
+  sorry
+
+/-- **Convergence of the virial series**: at small activities the virial series converges absolutely
+at the density, and its sum is the pressure. -/
+theorem virial_convergence (hh : Integrable h μ) :
+    ∃ r > 0, ∀ z ∈ Set.Icc 0 r,
+      Summable (fun k ↦ |PowerSeries.coeff k (h.virialSeries μ) * h.density μ z ^ k|) ∧
+      h.pressure μ z = ∑' k, PowerSeries.coeff k (h.virialSeries μ) * h.density μ z ^ k := by
   sorry
 
 end Series
@@ -256,6 +272,14 @@ end Series
 section Limit
 
 variable {D : ℕ} {h : RepulsiveInteraction (Fin D → ℝ)} {a : ℝ}
+
+/-- **Periodizations exist**: an interaction of range `a` on the space has a periodization on every
+periodic cube of side more than `2 a`, so the hypotheses of the next two theorems can be satisfied.
+-/
+theorem exists_periodization (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0) :
+    ∃ h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L),
+      ∀ L, 2 * a < L → IsPeriodization h (h' L) := by
+  sorry
 
 /-- **The thermodynamic limit of the grand canonical ensemble**, for an interaction of finite range
 in a periodic cube of side `L`, as `L → ∞`. -/
@@ -270,8 +294,10 @@ theorem grandCanonical_limit (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) �
 
 /-- **The virial expansion of the equation of state.** For `N` particles in a periodic cube of
 volume `N v`, the logarithm of `Z_N / N!` divided by `N` tends, for every large enough volume `v`
-per particle, to a limit `F (v)` as `N → ∞`. The derivative of `F` is the pressure `P` divided by
-`kT`, and `P v / kT = 1 - ∑_{k=2}^m (k - 1) / k! D_k v^{-(k-1)}` up to a multiple of `v^{-m}`. -/
+per particle, to a limit `F (v)` as `N → ∞`. The derivative `P` of `F` is the pressure divided by
+`kT`, and `P (v) v = 1 - ∑_{k ≥ 2} (k - 1) / k! D_k v^{-(k-1)}`, where the series converges
+absolutely; in the statement its index is `k - 2`. For every `m`, the sum of the terms with `k ≤ m`
+gives `P (v) v` up to a multiple of `v^{-m}`. -/
 theorem virial_expansion (hD : 0 < D)
     (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0)
     (h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L))
@@ -281,6 +307,11 @@ theorem virial_expansion (hD : 0 < D)
         Tendsto (fun N : ℕ ↦ Real.log ((h' (L N)).configIntegral volume N / N.factorial) / N) atTop
           (𝓝 (F v))) ∧
       (∀ v > v₀, HasDerivAt F (P v) v) ∧
+      (∀ v > v₀,
+        Summable (fun k : ℕ ↦ |(k + 1 : ℝ) / (k + 2).factorial *
+          h.irreducibleIntegral volume (k + 1) * (v⁻¹) ^ (k + 1)|) ∧
+        P v * v = 1 - ∑' k : ℕ, (k + 1 : ℝ) / (k + 2).factorial *
+          h.irreducibleIntegral volume (k + 1) * (v⁻¹) ^ (k + 1)) ∧
       ∀ m : ℕ, ∃ K, ∀ v > v₀, |P v * v - (1 - ∑ k ∈ Icc 2 m,
         (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral volume (k - 1) * (v⁻¹) ^ (k - 1))| ≤
           K * (v⁻¹) ^ m := by

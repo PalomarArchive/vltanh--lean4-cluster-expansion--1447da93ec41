@@ -19,6 +19,8 @@ An interaction on `ℝ^D` that vanishes at the points with a coordinate of absol
   `2 a ≤ L`.
 * `RepulsiveInteraction.clusterIntegral_periodization`: the cluster integrals of `n + 1` particles
   are equal for `4 (n + 1) a < L`.
+* `RepulsiveInteraction.exists_periodization`: an interaction of finite range has a periodization on
+  each cube of side more than twice the range.
 -/
 
 @[expose] public section
@@ -173,6 +175,87 @@ theorem IsPeriodization.strength_eq (hh' : IsPeriodization h h')
   rw [ha x ⟨k, by linarith⟩, abs_zero]
 
 end Cube
+
+section Existence
+
+variable {L : ℝ} [hL0 : Fact (0 < L)]
+
+/-- The representative in `(-L / 2, L / 2]` of a point of the circle of length `L`. -/
+private noncomputable def rep (L : ℝ) [Fact (0 < L)] (t : AddCircle L) : ℝ :=
+  AddCircle.measurableEquivIoc L (-(L / 2)) t
+
+private theorem measurable_rep : Measurable (rep L) :=
+  measurable_subtypeVal.comp (AddCircle.measurableEquivIoc L (-(L / 2))).measurable
+
+private theorem coe_rep (t : AddCircle L) : (rep L t : AddCircle L) = t :=
+  (AddCircle.equivIoc L (-(L / 2))).symm_apply_apply t
+
+private theorem abs_rep_le (t : AddCircle L) : |rep L t| ≤ L / 2 := by
+  obtain ⟨h1, h2⟩ := (AddCircle.measurableEquivIoc L (-(L / 2)) t).property
+  exact abs_le.mpr ⟨h1.le, h2.trans_eq (by ring)⟩
+
+/-- The representative of the class of `s` is `s` for `|s| ≤ L / 2`, except that `-L / 2` has the
+representative `L / 2`. -/
+private theorem rep_coe {s : ℝ} (hs : |s| ≤ L / 2) :
+    rep L (s : AddCircle L) = s ∨ s = -(L / 2) ∧ rep L (s : AddCircle L) = L / 2 := by
+  have h0 := hL0.out
+  have key : ∀ u ∈ Set.Ioc (-(L / 2)) (-(L / 2) + L), rep L (u : AddCircle L) = u := fun u hu ↦
+    AddCircle.equivIoc_coe_of_mem hu
+  rw [abs_le] at hs
+  rcases hs.1.eq_or_lt with h1 | h1
+  · refine .inr ⟨h1.symm, ?_⟩
+    rw [← AddCircle.coe_add_period L s, ← h1, show -(L / 2) + L = L / 2 by ring]
+    exact key _ ⟨by linarith, by linarith⟩
+  · exact .inl (key _ ⟨h1, by linarith [hs.2]⟩)
+
+/-- For an interaction of range less than `L / 2`, the representatives of the coordinates of a point
+of the cube of side `L` give the value at the point. -/
+private theorem apply_rep_coe (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0) (haL : 2 * a < L)
+    {x : Fin D → ℝ} (hx : ∀ k, |x k| ≤ L / 2) :
+    h (fun k ↦ rep L (x k : AddCircle L)) = h x := by
+  by_cases hc : ∃ k, a ≤ |x k|
+  · obtain ⟨k, hk⟩ := hc
+    rw [ha x ⟨k, hk⟩, ha _ ⟨k, ?_⟩]
+    rcases rep_coe (hx k) with h1 | ⟨-, h2⟩
+    · rwa [h1]
+    · rw [h2]
+      exact (by linarith : a ≤ L / 2).trans (le_abs_self _)
+  · push Not at hc
+    congr 1
+    ext k
+    refine (rep_coe (hx k)).resolve_right fun ⟨h1, _⟩ ↦ ?_
+    have := hc k
+    rw [h1, abs_neg, abs_of_pos (half_pos hL0.out)] at this
+    linarith
+
+end Existence
+
+/-- **Periodizations exist**: an interaction whose range `a` is less than half of the side `L` has a
+periodization on the periodic cube of side `L`. -/
+theorem exists_periodization (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0) :
+    ∃ h' : ∀ L : ℝ, RepulsiveInteraction (Fin D → AddCircle L),
+      ∀ L, 2 * a < L → IsPeriodization h (h' L) := by
+  suffices H : ∀ L : ℝ, ∃ h' : RepulsiveInteraction (Fin D → AddCircle L),
+      2 * a < L → IsPeriodization h h' by
+    choose h' hh' using H
+    exact ⟨h', hh'⟩
+  intro L
+  by_cases hL : 0 < L ∧ 2 * a < L
+  · obtain ⟨h0, haL⟩ := hL
+    have : Fact (0 < L) := ⟨h0⟩
+    refine ⟨⟨fun y ↦ h fun k ↦ rep L (y k), fun y ↦ ?_, h.measurable.comp <|
+      measurable_pi_iff.mpr fun k ↦ measurable_rep.comp (measurable_pi_apply k),
+      fun y ↦ h.neg_one_le _, fun y ↦ h.nonpos _⟩, fun _ x hx ↦ apply_rep_coe ha haL hx⟩
+    have h1 := apply_rep_coe ha haL (x := -fun k ↦ rep L (y k)) fun k ↦ by
+      rw [Pi.neg_apply, abs_neg]
+      exact abs_rep_le _
+    simp only [Pi.neg_apply, AddCircle.coe_neg, coe_rep] at h1
+    exact h1.trans (h.map_neg _)
+  -- a cube of side at most zero has no point but the origin
+  · refine ⟨⟨fun _ ↦ h 0, fun _ ↦ rfl, measurable_const, fun _ ↦ h.neg_one_le _,
+      fun _ ↦ h.nonpos _⟩, fun haL x hx ↦ congrArg h (Eq.symm (funext fun k ↦ ?_))⟩
+    have h0 : L ≤ 0 := not_lt.mp fun h0 ↦ hL ⟨h0, haL⟩
+    exact abs_nonpos_iff.mp ((hx k).trans (by linarith))
 
 /-- An interaction of finite range is integrable. -/
 theorem integrable_of_range (ha : ∀ x : Fin D → ℝ, (∃ k, a ≤ |x k|) → h x = 0) :

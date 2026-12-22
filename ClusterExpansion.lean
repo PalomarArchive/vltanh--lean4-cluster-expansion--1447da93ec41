@@ -10,6 +10,7 @@ public import ClusterExpansion.Integral.Measure
 public import ClusterExpansion.Integral.Recursion
 public import ClusterExpansion.Series.Convergent
 public import ClusterExpansion.Series.Formal
+public import ClusterExpansion.Series.Virial
 public import ClusterExpansion.Torus.Canonical
 public import ClusterExpansion.Torus.GrandCanonical
 public import ClusterExpansion.Torus.Limit

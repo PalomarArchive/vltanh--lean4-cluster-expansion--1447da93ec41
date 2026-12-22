@@ -13,8 +13,9 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 /-! # The pressure and the density as functions of the activity
 
 For a repulsive interaction with `C = ∫ |h|`, the series in powers of the activity `z` converge for
-`e C z < 1`. At small activities the density increases with the activity, and the pressure is given
-by the virial expansion in powers of the density, with a remainder of the next order. -/
+`e C |z| < 1`. At small activities the density increases with the activity, and the pressure is
+given by the virial expansion in powers of the density, with a remainder of the next order for every
+degree. -/
 
 @[expose] public section
 
@@ -468,9 +469,10 @@ private theorem coeff_pressureSeries_sub (hh : Integrable h μ) (m : ℕ) :
 
 /-- **The virial expansion** with its remainder: at small activities the pressure is
 `ρ - ∑_{k=2}^m (k - 1) / k! D_k ρ^k` up to a multiple of `ρ^{m+1}`, with `ρ` the density and `D_k`
-the integral over the two-connected graphs on `k` points, one of them fixed. -/
-theorem exists_virial_remainder (hh : Integrable h μ) (m : ℕ) :
-    ∃ r > 0, ∃ K, ∀ z ∈ Set.Icc 0 r,
+the integral over the two-connected graphs on `k` points, one of them fixed. The range of activities
+is the same for every order `m`. -/
+theorem exists_virial_remainder (hh : Integrable h μ) :
+    ∃ r > 0, ∀ m : ℕ, ∃ K, ∀ z ∈ Set.Icc 0 r,
       |h.pressure μ z - (h.density μ z - ∑ k ∈ Icc 2 m,
         (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral μ (k - 1) * h.density μ z ^ k)| ≤
         K * h.density μ z ^ (m + 1) := by
@@ -479,6 +481,7 @@ theorem exists_virial_remainder (hh : Integrable h μ) (m : ℕ) :
   have hconv : ∀ z ∈ Set.Icc 0 r, Real.exp 1 * h.strength μ * |z| < 1 := fun z hz ↦ by
     rw [abs_of_nonneg hz.1]
     exact (mul_le_mul_of_nonneg_left hz.2 (by positivity)).trans_lt hr
+  refine ⟨r, hr0, fun m ↦ ?_⟩
   set a : ℕ → ℝ := fun k ↦ (k - 1 : ℝ) / k.factorial * h.irreducibleIntegral μ (k - 1)
   -- the difference is the sum of a power series in the activity
   have hg : ∀ z ∈ Set.Icc 0 r,
@@ -500,7 +503,7 @@ theorem exists_virial_remainder (hh : Integrable h μ) (m : ℕ) :
     rw [(hterm k).2, (hD.pow k).2, (AbsConv.const (a k)).2, h.evalSum_densitySeries μ hD]
   obtain ⟨K, hK0, hK⟩ := (hg r ⟨hr0.le, le_rfl⟩).1.exists_abs_le hr0
     (h.coeff_pressureSeries_sub μ hh m)
-  refine ⟨r, hr0, K * 2 ^ (m + 1), fun z hz ↦ ?_⟩
+  refine ⟨K * 2 ^ (m + 1), fun z hz ↦ ?_⟩
   have hz2 : z ≤ 2 * h.density μ z := by linarith [(hbound z hz).1]
   calc _ = |evalSum _ z| := by rw [(hg z hz).2]
     _ ≤ K * |z| ^ (m + 1) := hK z (by rw [abs_of_nonneg hz.1]; exact hz.2)
